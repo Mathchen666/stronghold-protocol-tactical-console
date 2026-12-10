@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>selftest</title>
+<style>body{background:#0a1015;color:#dce6ee;font-family:monospace;padding:20px}pre{white-space:pre-wrap}.ok{color:#6bc98a}.err{color:#e26464}</style>
+</head>
+<body>
+<div id="app">
+  <div id="boot" class="boot">
+    <div class="boot-sigil"></div>
+    <div class="boot-text">TACTICAL CONSOLE<br><span>正在载入战场数据…</span></div>
+  </div>
+
+  <!-- ================= SETUP ================= -->
+  <div id="setup" class="setup hidden">
+    <header class="setup-head">
+      <div class="brand">
+        <div class="sigil" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div>
+          <h1>卫戍协议 · 战术台</h1>
+          <p>S.W.E.E.P. TACTICAL CONSOLE <span class="ver">v0.1</span></p>
+        </div>
+      </div>
+      <div class="setup-head-actions">
+        <button class="btn ghost" data-action="help">? 使用说明</button>
+        <button class="btn ghost" data-action="load-demo">载入演示</button>
+      </div>
+    </header>
+
+    <div class="setup-wrap">
+      <div id="resumeCard"></div>
+      <div class="wizard">
+        <div class="steps" id="setupSteps">
+          <div class="step" data-step="1"><b>01</b><span>本局条件</span></div>
+          <div class="step" data-step="2"><b>02</b><span>策略与意向</span></div>
+          <div class="step" data-step="3"><b>03</b><span>开局核对</span></div>
+        </div>
+        <div id="setupBody" class="setup-body"></div>
+        <div class="setup-foot" id="setupFoot"></div>
+      </div>
+      <p class="setup-disclaimer">非官方爱好者工具 · 不读取游戏内存 · 数据来自 PRTS wiki / 社区解包 / 公开攻略 · 效果与数值以游戏内为准</p>
+    </div>
+  </div>
+
+  <!-- ================= GAME ================= -->
+  <div id="game" class="game hidden">
+    <header class="topbar">
+      <div class="brand small">
+        <div class="sigil" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div>
+          <h1>卫戍协议 · 战术台</h1>
+          <p id="seasonLabel">S.W.E.E.P. TACTICAL CONSOLE</p>
+        </div>
+      </div>
+      <div id="topStats" class="top-stats"></div>
+      <div class="top-actions">
+        <button class="btn ghost icon" data-action="undo" title="撤销 (Ctrl+Z)">↶</button>
+        <button class="btn ghost icon" data-action="pip" id="pipBtn" title="悬浮窗 (P)">▣</button>
+        <button class="btn ghost icon" data-action="help" title="帮助 (?)">?</button>
+        <button class="btn ghost icon" data-action="menu" title="菜单">☰</button>
+      </div>
+    </header>
+
+    <div id="banBar" class="banbar"></div>
+
+    <main class="layout">
+      <aside class="col col-left">
+        <section class="panel" id="setupSummary"></section>
+        <section class="panel" id="strategyPanel"></section>
+        <section class="panel" id="bondPanel"></section>
+      </aside>
+
+      <section class="col col-mid">
+        <section class="panel shop-panel" id="shopPanel"></section>
+        <section class="panel board-panel" id="boardPanel"></section>
+      </section>
+
+      <aside class="col col-right">
+        <section class="panel advisor-panel" id="advisorPanel"></section>
+        <section class="panel" id="planPanel"></section>
+        <section class="panel" id="logPanel"></section>
+      </aside>
+    </main>
+
+    <div id="mobileBar" class="mobile-bar">
+      <button class="btn primary" data-action="next-round">结束休整 · 下一回合</button>
+      <button class="btn ghost" data-action="scroll-advisor">建议</button>
+      <button class="btn ghost" data-action="scroll-shop">商店</button>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+</div>
+
+
+<pre id="selftestOut">running…</pre>
+<script>
+  window.__errors = [];
+  window.addEventListener("error", e => window.__errors.push("ERROR: " + e.message + " @ " + e.filename + ":" + e.lineno + "\n" + (e.error && e.error.stack || "")));
+  window.addEventListener("unhandledrejection", e => window.__errors.push("REJECT: " + (e.reason && e.reason.message || e.reason)));
+  localStorage.setItem("sp_tactics_draft_v1", JSON.stringify({
+    step: 3, modeId: "single_normal", playstyle: "balanced",
+    bans: { core: ["炎"], extra: ["精准"], ops: [] },
+    targets: { core: ["叙拉古"], extra: ["迅捷"] },
+    strategyId: "小贾斯汀", round: 1, level: 1, hp: 23, gold: 20,
+    checklist: {}, notes: ""
+  }));
+  localStorage.removeItem("sp_tactics_run_v1");
+</script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>
+(async function(){
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const q = s => document.querySelector(s);
+  const click = s => { const el = typeof s === "string" ? q(s) : s; if (!el) throw new Error("missing click target " + s); el.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true})); };
+  const log = [];
+  function step(name){ log.push("· " + name); q("#selftestOut").textContent = log.join("\n") + "\n\n" + (window.__errors.length ? window.__errors.join("\n") : "no errors yet"); }
+  try {
+    await sleep(250);
+    step("setup visible: " + !q("#setup").classList.contains("hidden"));
+    click('[data-action="start-run"]');
+    await sleep(250);
+    step("game visible: " + !q("#game").classList.contains("hidden"));
+    if (q('[data-action="confirm-bans"]')) { click('[data-action="confirm-bans"]'); await sleep(120); step("bans confirmed"); }
+    // quick entry
+    const qi = q("#quickInput");
+    qi.value = "真理"; qi.dispatchEvent(new Event("input", {bubbles:true})); await sleep(60);
+    qi.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", bubbles:true, cancelable:true})); await sleep(160);
+    step("quick entry shop: " + (q(".shop-slot .slot-name") ? q(".shop-slot .slot-name").textContent : "none"));
+    // add two more
+    for (const name of ["拉普兰德", "灰喉"]) {
+      const inp = q("#quickInput"); if (!inp) break;
+      inp.value = name; inp.dispatchEvent(new Event("input", {bubbles:true})); await sleep(30);
+      inp.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", bubbles:true, cancelable:true})); await sleep(120);
+    }
+    step("shop slots: " + document.querySelectorAll(".shop-slot .slot-name").length);
+    const buyBtn = q('[data-action="buy"]');
+    if (buyBtn) { click(buyBtn); await sleep(180); step("bought: bench=" + document.querySelectorAll(".unit-slot:not(.empty)").length); }
+    else step("no buy button");
+    if (q('[data-action="levelup"]')) { click('[data-action="levelup"]'); await sleep(150); step("leveled: " + (q(".top-stats .stat.level .v") ? q(".top-stats .stat.level .v").textContent : "?")); }
+    if (q('[data-action="refresh"]')) { click('[data-action="refresh"]'); await sleep(150); step("refreshed"); }
+    // command
+    if (q('[data-action="use-command"]')) { click('[data-action="use-command"]'); await sleep(100); if (q('[data-action="confirm-yes"]')) { click('[data-action="confirm-yes"]'); await sleep(150); step("command recorded"); } }
+    // next round
+    click('[data-action="next-round"]'); await sleep(120);
+    if (q("#hpLossInput")) { q("#hpLossInput").value = "1"; }
+    if (q('[data-action="do-next"]')) { click('[data-action="do-next"]'); await sleep(220); step("next round done: " + (q(".top-stats .stat .v") ? q(".top-stats .stat .v").textContent : "?")); }
+    // modals
+    for (const a of ["open-bans", "open-strategy", "help", "menu"]) {
+      const b = q('[data-action="' + a + '"]'); if (b) { click(b); await sleep(100); step("opened " + a); if (q('[data-action="close-modal"]')) click('[data-action="close-modal"]'); await sleep(60); }
+    }
+    // apply live bans
+    click('[data-action="open-bans"]'); await sleep(100);
+    if (q('[data-action="live-ban"]')) { click('[data-action="live-ban"]'); await sleep(60); }
+    if (q('[data-action="apply-live-bans"]')) { click('[data-action="apply-live-bans"]'); await sleep(180); step("live bans applied"); }
+    // switch strategy
+    click('[data-action="open-strategy"]'); await sleep(100);
+    const stratCard = q('[data-action="set-live-strategy"][data-name="风丸"]');
+    if (stratCard) { click(stratCard); await sleep(180); step("strategy switched"); } else { if (q('[data-action="close-modal"]')) click('[data-action="close-modal"]'); }
+    // status edit
+    click('[data-action="edit-status"]'); await sleep(100);
+    if (q("#liveGold")) { q("#liveGold").value = "17"; click('[data-action="apply-status"]'); await sleep(160); step("status applied"); }
+    else if (q('[data-action="close-modal"]')) click('[data-action="close-modal"]');
+    // picker
+    const pickBtn = q('[data-action="open-shop-picker"]');
+    if (pickBtn) { click(pickBtn); await sleep(100); const po = q(".picker-op"); if (po) { click(po); await sleep(160); step("picker filled"); } else if (q('[data-action="close-modal"]')) click('[data-action="close-modal"]'); }
+    // buy plan
+    if (q('[data-action="buy-plan"]')) { click('[data-action="buy-plan"]'); await sleep(100); if (q('[data-action="confirm-yes"]')) { click('[data-action="confirm-yes"]'); await sleep(200); step("buy plan executed"); } }
+    // auto deploy
+    if (q('[data-action="auto-deploy"]')) { click('[data-action="auto-deploy"]'); await sleep(160); step("auto deploy"); }
+    // manual gold
+    const spendBtn = q('[data-action="manual-spend"]');
+    if (spendBtn) { click(spendBtn); await sleep(100); if (q("#manualGoldInput")) { q("#manualGoldInput").value = "2"; click('[data-action="apply-manual-gold"]'); await sleep(160); step("manual spend"); } else if (q('[data-action="close-modal"]')) click('[data-action="close-modal"]'); }
+    // triple / reward
+    if (q('[data-action="clear-shop"]')) {
+      click('[data-action="clear-shop"]'); await sleep(100);
+      if (q('[data-action="confirm-yes"]')) { click('[data-action="confirm-yes"]'); await sleep(160); }
+      for (let i = 0; i < 3; i++) {
+        const inp = q("#quickInput"); if (!inp) break;
+        inp.value = "真理"; inp.dispatchEvent(new Event("input", {bubbles:true})); await sleep(40);
+        inp.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", bubbles:true, cancelable:true})); await sleep(120);
+      }
+      for (let i = 0; i < 3; i++) {
+        const cards = Array.from(document.querySelectorAll(".shop-slot"));
+        const card = cards.find(n => (n.querySelector(".slot-name") || {}).textContent === "真理");
+        if (!card) break;
+        const b = card.querySelector('[data-action="buy"]'); if (!b) break;
+        click(b); await sleep(260);
+        if (q('[data-action="pick-op"]')) {
+          step("reward modal open");
+          click(q('[data-action="pick-op"]')); await sleep(180); step("reward picked");
+          break;
+        }
+      }
+    }
+    // undo
+    if (q('[data-action="undo"]')) { click('[data-action="undo"]'); await sleep(120); step("undo"); }
+    // manual layer
+    const layerBtn = q('[data-action="layer"][data-delta="1"]');
+    if (layerBtn) { click(layerBtn); await sleep(120); step("layer +1"); }
+    // export
+    if (q('[data-action="export"]')) { click('[data-action="export"]'); await sleep(160); step("export modal: " + (q(".modal-head h3") ? q(".modal-head h3").textContent : "none")); if (q('[data-action="close-modal"]')) click('[data-action="close-modal"]'); }
+    log.push("\nDONE errors=" + window.__errors.length);
+  } catch (e) {
+    window.__errors.push("EXCEPTION: " + e.message + "\n" + e.stack);
+  }
+  q("#selftestOut").textContent = log.join("\n") + "\n\n" + (window.__errors.length ? window.__errors.join("\n") : "NO ERRORS");
+  document.title = window.__errors.length ? "FAIL" : "PASS";
+})();
+</script>
+
+</body>
+</html>

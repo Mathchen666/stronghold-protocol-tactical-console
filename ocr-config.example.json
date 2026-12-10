@@ -1,0 +1,12 @@
+{
+  "region": {
+    "left": 0.18,
+    "top": 0.70,
+    "width": 0.84,
+    "height": 0.30
+  },
+  "intervalMs": 1200,
+  "minScore": 0.72,
+  "stabilize": 2,
+  "minCards": 3
+}

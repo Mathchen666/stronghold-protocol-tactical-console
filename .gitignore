@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+
+# OCR / local runtime files
+ocr-*.log
+ocr-*.jpg
+ocr-*.png
+ocr-request*.png
+ocr-result.json
+ocr-request.json
+ocr-live.json
+ocr-stop
+ocr-config.json
+ocr-crop*.png
+ocr-last.*
+
+# Runtime screenshots / development data
+research/
+selftest-out.html
+*.tmp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

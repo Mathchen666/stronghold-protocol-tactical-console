@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a0d">
+<title>卫戍协议 · 战术台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a0d'/%3E%3Crect x='9' y='9' width='14' height='14' fill='none' stroke='%23f0b64a' transform='rotate(45 16 16)'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%234fd6c0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div id="app">
+  <div id="boot" class="boot">
+    <div class="boot-sigil"></div>
+    <div class="boot-text">TACTICAL CONSOLE<br><span>正在载入战场数据…</span></div>
+  </div>
+
+  <!-- ================= SETUP ================= -->
+  <div id="setup" class="setup hidden">
+    <header class="setup-head">
+      <div class="brand">
+        <div class="sigil" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div>
+          <h1>卫戍协议 · 战术台</h1>
+          <p>S.W.E.E.P. TACTICAL CONSOLE <span class="ver">v0.1</span></p>
+        </div>
+      </div>
+      <div class="setup-head-actions">
+        <button class="btn ghost" data-action="ocr-panel">◉ 实时识别</button>
+        <button class="btn ghost" data-action="help">? 使用说明</button>
+        <button class="btn ghost" data-action="load-demo">载入演示</button>
+      </div>
+    </header>
+
+    <div class="setup-wrap">
+      <div id="resumeCard"></div>
+      <div class="wizard">
+        <div class="steps" id="setupSteps">
+          <div class="step" data-step="1"><b>01</b><span>本局条件</span></div>
+          <div class="step" data-step="2"><b>02</b><span>策略与意向</span></div>
+          <div class="step" data-step="3"><b>03</b><span>开局核对</span></div>
+        </div>
+        <div id="setupBody" class="setup-body"></div>
+        <div class="setup-foot" id="setupFoot"></div>
+      </div>
+      <p class="setup-disclaimer">非官方爱好者工具 · 不读取游戏内存 · 数据来自 PRTS wiki / 社区解包 / 公开攻略 · 效果与数值以游戏内为准</p>
+    </div>
+  </div>
+
+  <!-- ================= GAME ================= -->
+  <div id="game" class="game hidden">
+    <header class="topbar">
+      <div class="brand small">
+        <div class="sigil" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div>
+          <h1>卫戍协议 · 战术台</h1>
+          <p id="seasonLabel">S.W.E.E.P. TACTICAL CONSOLE</p>
+        </div>
+      </div>
+      <div id="topStats" class="top-stats"></div>
+      <div class="top-actions">
+        <button class="btn ghost icon" data-action="undo" title="撤销 (Ctrl+Z)">↶</button>
+        <button class="btn ghost icon ocr-off" data-action="ocr-panel" id="ocrBtn" title="实时识别">◉</button>
+        <button class="btn ghost icon" data-action="pip" id="pipBtn" title="悬浮窗 (P)">▣</button>
+        <button class="btn ghost icon" data-action="help" title="帮助 (?)">?</button>
+        <button class="btn ghost icon" data-action="menu" title="菜单">☰</button>
+      </div>
+    </header>
+
+    <div id="banBar" class="banbar"></div>
+
+    <main class="layout">
+      <aside class="col col-left">
+        <section class="panel" id="setupSummary"></section>
+        <section class="panel" id="strategyPanel"></section>
+        <section class="panel" id="bondPanel"></section>
+      </aside>
+
+      <section class="col col-mid">
+        <section class="panel shop-panel" id="shopPanel"></section>
+        <section class="panel board-panel" id="boardPanel"></section>
+      </section>
+
+      <aside class="col col-right">
+        <section class="panel advisor-panel" id="advisorPanel"></section>
+        <section class="panel" id="planPanel"></section>
+        <section class="panel" id="logPanel"></section>
+      </aside>
+    </main>
+
+    <div id="mobileBar" class="mobile-bar">
+      <button class="btn primary" data-action="next-round">结束休整 · 下一回合</button>
+      <button class="btn ghost" data-action="scroll-advisor">建议</button>
+      <button class="btn ghost" data-action="scroll-shop">商店</button>
+      <button class="btn ghost" data-action="scroll-bonds">盟约</button>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
