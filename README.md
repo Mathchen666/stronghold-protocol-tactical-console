@@ -2,9 +2,7 @@
 
 > **非官方、非商业**的《明日方舟》「卫戍协议·规程」实时决策辅助工具。  
 > 不读取游戏内存、不注入、不修改游戏文件、不自动操作游戏；OCR 只截取游戏窗口中的商店栏做本地文字识别。  
-> 仓库不包含游戏客户端、立绘、音频或官方 Logo；`screenshots/` 只放本项目自己的界面截图。
-
-建议 GitHub 仓库名：`stronghold-protocol-tactical-console`
+> 仓库不包含游戏客户端、立绘、音频或官方 Logo；
 
 ![战术台](screenshots/tactical-console.png)
 
